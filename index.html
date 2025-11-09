@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>xSwap - The First x402-Enabled DEX</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* ==============
+       Base + Tokens
+       ============== */
+
+    :root {
+      --bg-body: #050712;
+      --bg-elevated: #090d19;
+      --bg-elevated-soft: rgba(15, 23, 42, 0.85);
+
+      --border-subtle: #1f2937;
+      --border-strong: #6f6bff;
+
+      --accent: #c28cff;
+      --accent-soft: #8f7dff;
+      --accent-strong: #f0c3ff;
+
+      --text-main: #f5f3ff;
+      --text-muted: #a2a7c4;
+      --text-soft: #6b7280;
+
+      --radius-sm: 0.4rem;
+      --radius-md: 0.8rem;
+      --radius-lg: 1.2rem;
+
+      --shadow-soft: 0 0 40px rgba(129, 140, 248, 0.18);
+
+      --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco,
+        Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    /* Reset-ish */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #111827 0, #050712 55%, #02010a 100%);
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      letter-spacing: 0.01em;
+    }
+
+    /* ==========
+       Layout
+       ========== */
+
+    .app-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 3rem;
+    }
+
+    @media (min-width: 960px) {
+      .app-shell {
+        padding: 2.5rem 0 4rem;
+      }
+    }
+
+    .stack-lg {
+      display: flex;
+      flex-direction: column;
+      gap: 2.5rem;
+    }
+
+    /* ==========
+       Top Nav
+       ========== */
+
+    .navbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2rem;
+    }
+
+    .navbar-left {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+    }
+
+    .nav-logo {
+      width: 32px;
+      height: 32px;
+      border-radius: 0.9rem;
+      border: 1px solid rgba(148, 163, 253, 0.4);
+      background: radial-gradient(circle at 20% 0, #4b5563 0, #020617 52%, #111827 100%);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      color: var(--accent-strong);
+      animation: pulse 3s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 10px rgba(194, 140, 255, 0.4); }
+      50% { box-shadow: 0 0 20px rgba(194, 140, 255, 0.8); }
+    }
+
+    .nav-title {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .nav-title-main {
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      color: var(--text-main);
+    }
+
+    .nav-title-sub {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      color: var(--text-soft);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.4rem;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+    }
+
+    .nav-link {
+      color: var(--text-soft);
+      text-decoration: none;
+      padding-bottom: 0.15rem;
+      border-bottom: 1px solid transparent;
+      transition: color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .nav-link--active,
+    .nav-link:hover {
+      color: var(--accent-strong);
+      border-color: rgba(194, 140, 255, 0.7);
+    }
+
+    /* CTA button in nav (e.g. Select Wallet) */
+    .nav-cta {
+      padding: 0.55rem 1.25rem;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--accent-soft), var(--accent-strong));
+      color: #050712;
+      border: 1px solid rgba(250, 250, 255, 0.1);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      box-shadow: 0 0 0 1px rgba(148, 163, 253, 0.35),
+        0 10px 30px rgba(129, 140, 248, 0.4);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+    }
+
+    .nav-cta:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.05);
+      box-shadow: 0 0 0 1px rgba(194, 140, 255, 0.9),
+        0 18px 40px rgba(79, 70, 229, 0.55);
+    }
+
+    .nav-toggle {
+      display: none;
+      background: transparent;
+      border: 1px solid rgba(148, 163, 253, 0.35);
+      color: var(--accent-strong);
+      padding: 0.5rem 0.8rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-size: 0.8rem;
+      transition: all 0.2s ease;
+    }
+
+    .nav-toggle:hover {
+      border-color: rgba(194, 140, 255, 0.7);
+      background: rgba(79, 70, 229, 0.08);
+    }
+
+    @media (max-width: 768px) {
+      .nav-toggle {
+        display: block;
+      }
+
+      .nav-links {
+        display: none;
+        width: 100%;
+        flex-direction: column;
+        gap: 0.8rem;
+        text-align: center;
+        margin-top: 1rem;
+      }
+
+      .nav-links.active {
+        display: flex !important;
+      }
+
+      .navbar {
+        flex-wrap: wrap;
+      }
+
+      .nav-link {
+        display: block;
+        padding: 0.5rem;
+      }
+
+      .nav-cta {
+        width: 100%;
+        text-align: center;
+        justify-content: center;
+        display: inline-flex;
+      }
+    }
+
+    /* ==========
+       Shared Card Style
+       ========== */
+
+    .card {
+      background: var(--bg-elevated-soft);
+      border-radius: var(--radius-lg);
+      border: 1px solid rgba(148, 163, 253, 0.35);
+      box-shadow: var(--shadow-soft);
+      padding: 1.8rem 1.9rem;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 50px rgba(129, 140, 248, 0.3);
+    }
+
+    @media (max-width: 640px) {
+      .card {
+        padding: 1.4rem 1.2rem;
+      }
+    }
+
+    /* dotted inner glow frame */
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0.6rem;
+      border-radius: calc(var(--radius-lg) - 0.6rem);
+      border: 1px dashed rgba(148, 163, 253, 0.25);
+      pointer-events: none;
+    }
+
+    /* ==========
+       Hero Section
+       ========== */
+
+    .hero {
+      padding: 2.4rem 2.3rem;
+    }
+
+    .hero-title {
+      font-size: clamp(1.9rem, 3vw, 2.4rem);
+      line-height: 1.1;
+      text-transform: uppercase;
+      margin-bottom: 0.4rem;
+      letter-spacing: 0.18em;
+      color: var(--accent-strong);
+      animation: fadeInUp 0.8s ease-out;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .hero-subtitle {
+      font-size: 1.1rem;
+      margin-top: 0.9rem;
+      margin-bottom: 0.35rem;
+      color: var(--text-main);
+      animation: fadeInUp 0.8s ease-out 0.2s both;
+    }
+
+    .hero-kicker {
+      font-size: 0.75rem;
+      color: var(--text-soft);
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      animation: fadeInUp 0.8s ease-out 0.1s both;
+    }
+
+    .hero-body {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      max-width: 32rem;
+      margin-top: 0.7rem;
+      animation: fadeInUp 0.8s ease-out 0.3s both;
+    }
+
+    .hero-actions {
+      margin-top: 1.8rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.9rem;
+      animation: fadeInUp 0.8s ease-out 0.4s both;
+    }
+
+    @media (max-width: 640px) {
+      .hero {
+        padding: 1.6rem 1.4rem;
+      }
+
+      .hero-title {
+        font-size: 1.5rem;
+        letter-spacing: 0.12em;
+      }
+
+      .hero-subtitle {
+        font-size: 1rem;
+      }
+
+      .hero-actions {
+        flex-direction: column;
+      }
+
+      .btn {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+
+    /* ==========
+       Buttons
+       ========== */
+
+    .btn {
+      border-radius: 999px;
+      border: 1px solid transparent;
+      padding: 0.7rem 1.4rem;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      cursor: pointer;
+      font-family: var(--font-mono);
+      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease,
+        box-shadow 0.18s ease, transform 0.18s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-soft), var(--accent));
+      color: #050712;
+      border-color: rgba(249, 250, 251, 0.08);
+      box-shadow: 0 10px 28px rgba(129, 140, 248, 0.45);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 40px rgba(99, 102, 241, 0.7);
+      filter: brightness(1.05);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--accent-strong);
+      border-color: rgba(148, 163, 253, 0.35);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(79, 70, 229, 0.08);
+      border-color: rgba(194, 140, 255, 0.7);
+    }
+
+    /* ==========
+       Pills / Tags
+       ========== */
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 1rem;
+    }
+
+    .pill {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 253, 0.3);
+      color: var(--text-soft);
+      background: rgba(15, 23, 42, 0.9);
+      transition: all 0.2s ease;
+    }
+
+    .pill:hover {
+      border-color: rgba(194, 140, 255, 0.6);
+      color: var(--accent-strong);
+    }
+
+    /* ==========
+       Secondary Sections (e.g. MCP Servers, Benji)
+       ========== */
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.75rem;
+      margin-bottom: 1.3rem;
+    }
+
+    .section-title {
+      font-size: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--accent-strong);
+    }
+
+    .section-subtitle {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .section-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+
+    /* ==========
+       Inline Status / Meta
+       ========== */
+
+    .meta-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--text-soft);
+      margin-bottom: 0.4rem;
+    }
+
+    /* ==========
+       Code / URL Boxes
+       ========== */
+
+    .code-box {
+      margin-top: 0.9rem;
+      background: radial-gradient(circle at 0 0, rgba(79, 70, 229, 0.32), #020617 55%);
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(148, 163, 253, 0.6);
+      padding: 0.7rem 0.9rem;
+      font-size: 0.76rem;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    /* helper for label + value in code box */
+    .code-box-label {
+      font-size: 0.7rem;
+      color: var(--text-soft);
+      margin-bottom: 0.25rem;
+    }
+
+    .code-box-value {
+      font-size: 0.78rem;
+      word-break: break-all;
+    }
+
+    @media (max-width: 640px) {
+      .code-box {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+      }
+
+      .code-box-value {
+        font-size: 0.7rem;
+      }
+    }
+
+    /* ==========
+       Simple Grid Helper
+       ========== */
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 1.8rem;
+    }
+
+    @media (max-width: 840px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.8rem;
+    }
+
+    @media (max-width: 840px) {
+      .grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ==========
+       Small Utility Classes
+       ========== */
+
+    .text-soft {
+      color: var(--text-soft);
+    }
+
+    .text-muted {
+      color: var(--text-muted);
+    }
+
+    .mt-sm {
+      margin-top: 0.6rem;
+    }
+
+    .mt-md {
+      margin-top: 1.1rem;
+    }
+
+    .mt-lg {
+      margin-top: 1.8rem;
+    }
+
+    .status-indicator {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+      animation: pulse-status 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse-status {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    /* ==========
+       Live Banner
+       ========== */
+
+    .live-banner {
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.15), rgba(220, 38, 38, 0.15));
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 0 30px rgba(239, 68, 68, 0.2);
+      animation: fadeInDown 0.6s ease-out;
+    }
+
+    @keyframes fadeInDown {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .live-banner-content {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.8rem;
+    }
+
+    .live-indicator {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #ef4444;
+      animation: pulse-live 1.5s ease-in-out infinite;
+      box-shadow: 0 0 10px rgba(239, 68, 68, 0.8);
+    }
+
+    @keyframes pulse-live {
+      0%, 100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+      50% {
+        transform: scale(1.2);
+        opacity: 0.7;
+      }
+    }
+
+    .live-text {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: #fca5a5;
+      font-weight: 600;
+    }
+
+    @media (max-width: 640px) {
+      .live-banner {
+        padding: 0.8rem 1rem;
+      }
+
+      .live-text {
+        font-size: 0.75rem;
+      }
+    }
+
+    .badge-402 {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.3rem 0.7rem;
+      background: linear-gradient(135deg, rgba(143, 125, 255, 0.2), rgba(194, 140, 255, 0.2));
+      border: 1px solid rgba(194, 140, 255, 0.4);
+      border-radius: 999px;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent-strong);
+    }
+
+    .comparison-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+    }
+
+    .comparison-table th,
+    .comparison-table td {
+      padding: 0.8rem;
+      text-align: left;
+      border-bottom: 1px solid rgba(148, 163, 253, 0.2);
+      font-size: 0.8rem;
+    }
+
+    .comparison-table th {
+      color: var(--accent-strong);
+      text-transform: uppercase;
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+    }
+
+    .comparison-table td {
+      color: var(--text-muted);
+    }
+
+    .comparison-table tr:hover {
+      background: rgba(79, 70, 229, 0.05);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Live Banner -->
+    <div class="live-banner">
+      <div class="live-banner-content">
+        <div class="live-indicator"></div>
+        <span class="live-text">LIVE CODING SESSION ON PUMP.FUN</span>
+      </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+      <div class="navbar-left">
+        <div class="nav-logo">X</div>
+        <div class="nav-title">
+          <div class="nav-title-main">xSwap</div>
+          <div class="nav-title-sub">x402-Enabled DEX</div>
+        </div>
+      </div>
+      <button class="nav-toggle" id="navToggle" onclick="document.getElementById('navLinks').classList.toggle('active')">☰ Menu</button>
+      <div class="nav-links" id="navLinks">
+        <a href="#" class="nav-link nav-link--active">Exchange</a>
+        <a href="/docs.html" class="nav-link">Docs</a>
+        <a href="#" class="nav-link">API</a>
+        <button class="nav-cta" onclick="launchApp()">Launch App</button>
+      </div>
+    </nav>
+
+    <div class="stack-lg">
+      <!-- Hero Section -->
+      <section class="card hero">
+        <div class="hero-kicker">💎 The Exchange That Pays For Itself</div>
+        <h1 class="hero-title">xSwap</h1>
+        <h2 class="hero-subtitle">The First x402-Enabled DEX</h2>
+        <p class="hero-body">
+          Every swap, every route, every call — verified, priced, and settled instantly through x402. 
+          No more huge gas fees or bot spam. Just tiny, verified micropayments for each service action.
+        </p>
+        <div class="pill-row">
+          <span class="pill">Pay-Per-Query</span>
+          <span class="pill">Real-Time Settlement</span>
+          <span class="pill">Bot-Resistant</span>
+          <span class="pill">Gasless Mode</span>
+        </div>
+        <div class="hero-actions">
+          <button class="btn btn-primary" onclick="launchApp()">Start Trading →</button>
+          <button class="btn btn-ghost" onclick="readDocs()">View API Docs</button>
+        </div>
+      </section>
+
+      <!-- How It Works -->
+      <div class="card">
+        <div class="section-header">
+          <div>
+            <div class="section-title">⚙️ How It Works</div>
+            <div class="section-subtitle">x402 micropayment flow</div>
+          </div>
+        </div>
+        
+        <div class="mt-md">
+          <div style="display: flex; flex-direction: column; gap: 1.2rem;">
+            <div>
+              <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.4rem;">
+                <span class="badge-402">1</span>
+                <span style="font-size: 0.85rem; color: var(--text-main);">User requests quote</span>
+              </div>
+              <p class="text-muted" style="font-size: 0.8rem; margin-left: 2rem;">
+                API responds with <code style="background: rgba(79, 70, 229, 0.2); padding: 0.2rem 0.4rem; border-radius: 0.3rem;">402 Payment Required</code>
+              </p>
+            </div>
+
+            <div>
+              <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.4rem;">
+                <span class="badge-402">2</span>
+                <span style="font-size: 0.85rem; color: var(--text-main);">Payment confirmation</span>
+              </div>
+              <p class="text-muted" style="font-size: 0.8rem; margin-left: 2rem;">
+                User confirms payment via x402 header (~$0.001-$0.005)
+              </p>
+            </div>
+
+            <div>
+              <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.4rem;">
+                <span class="badge-402">3</span>
+                <span style="font-size: 0.85rem; color: var(--text-main);">Route delivery</span>
+              </div>
+              <p class="text-muted" style="font-size: 0.8rem; margin-left: 2rem;">
+                DEX backend returns real-time swap route + fees
+              </p>
+            </div>
+
+            <div>
+              <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.4rem;">
+                <span class="badge-402">4</span>
+                <span style="font-size: 0.85rem; color: var(--text-main);">Trade execution</span>
+              </div>
+              <p class="text-muted" style="font-size: 0.8rem; margin-left: 2rem;">
+                Another x402 call covers execution fee, LPs get paid automatically
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="code-box mt-lg">
+          <div style="flex: 1;">
+            <div class="code-box-label">Example Payment Response</div>
+            <div class="code-box-value">{ "amount": "0.002 USDC", "purpose": "Route Lookup" }</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Why Revolutionary -->
+      <div class="card">
+        <div class="section-header">
+          <div>
+            <div class="section-title">💰 Why It's Revolutionary</div>
+            <div class="section-subtitle">Problems solved by x402</div>
+          </div>
+        </div>
+
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Problem</th>
+              <th>x402 Fix</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Spammy bots flood DEX APIs</td>
+              <td>Pay-per-query instantly filters spam</td>
+            </tr>
+            <tr>
+              <td>Gas fees unpredictable</td>
+              <td>Micro-x402 payments stabilize infra fees</td>
+            </tr>
+            <tr>
+              <td>API keys / auth tokens</td>
+              <td>Replaced by x402 one-time payments</td>
+            </tr>
+            <tr>
+              <td>Poor liquidity provider rewards</td>
+              <td>LPs get tiny x402 income per route accessed</td>
+            </tr>
+            <tr>
+              <td>Delayed settlements</td>
+              <td>Payments + responses in one HTTP cycle</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Features Grid -->
+      <div class="grid-2">
+        <!-- Unique Features -->
+        <div class="card">
+          <div class="section-header">
+            <div>
+              <div class="section-title">🧠 Unique Features</div>
+            </div>
+          </div>
+
+          <div class="mt-md" style="display: flex; flex-direction: column; gap: 1.2rem;">
+            <div>
+              <h3 style="color: var(--accent); font-size: 0.85rem; margin-bottom: 0.4rem;">1️⃣ Pay-Per-Route Engine</h3>
+              <p class="text-muted" style="font-size: 0.78rem;">
+                Traders pay ~$0.001–$0.005 per quote request, incentivizing high-quality routing.
+              </p>
+            </div>
+
+            <div>
+              <h3 style="color: var(--accent); font-size: 0.85rem; margin-bottom: 0.4rem;">2️⃣ LP Rewards in Real Time</h3>
+              <p class="text-muted" style="font-size: 0.78rem;">
+                Each x402 call redistributes micro-revenue to liquidity providers in that pool.
+              </p>
+            </div>
+
+            <div>
+              <h3 style="color: var(--accent); font-size: 0.85rem; margin-bottom: 0.4rem;">3️⃣ Autonomous Bots / Agents</h3>
+              <p class="text-muted" style="font-size: 0.78rem;">
+                Trading bots or AI agents interact directly — no wallet connect UI needed.
+              </p>
+            </div>
+
+            <div>
+              <h3 style="color: var(--accent); font-size: 0.85rem; margin-bottom: 0.4rem;">4️⃣ Gasless Trading Mode</h3>
+              <p class="text-muted" style="font-size: 0.78rem;">
+                Use x402 to prepay fees. Users don't touch native gas tokens.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Monetization -->
+        <div class="card">
+          <div class="section-header">
+            <div>
+              <div class="section-title">🚀 Monetization</div>
+              <div class="section-subtitle">Revenue & tokenomics</div>
+            </div>
+          </div>
+
+          <div class="mt-md">
+            <div class="meta-label">Platform Fee</div>
+            <div style="font-size: 1.3rem; color: var(--accent-strong);">0.05–0.1%</div>
+            <div class="text-soft" style="font-size: 0.75rem; margin-top: 0.3rem;">Per executed trade (via x402)</div>
+          </div>
+
+          <div class="mt-md">
+            <div class="meta-label">$XSWAP Token</div>
+            <div class="text-muted" style="font-size: 0.8rem;">
+              Governance + staking for reduced 402 costs
+            </div>
+          </div>
+
+          <div class="mt-md">
+            <div class="meta-label">Revenue Stream</div>
+            <div class="text-muted" style="font-size: 0.8rem;">
+              402 micropayments from thousands of bots, traders, and aggregators
+            </div>
+          </div>
+
+          <div class="mt-md">
+            <div class="meta-label">LP Incentives</div>
+            <div class="text-muted" style="font-size: 0.8rem;">
+              Paid automatically from 402 stream fees
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Use Cases -->
+      <div class="card">
+        <div class="section-header">
+          <div>
+            <div class="section-title">🧠 Dev/Infra Use Cases</div>
+            <div class="section-subtitle">Built for developers and bots</div>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div>
+            <h3 style="color: var(--accent); font-size: 0.85rem; margin-bottom: 0.5rem;">AI Trading Bots</h3>
+            <p class="text-muted" style="font-size: 0.78rem;">
+              AI agents use x402 to pay as they trade — no human intervention needed
+            </p>
+          </div>
+
+          <div>
+            <h3 style="color: var(--accent); font-size: 0.85rem; margin-bottom: 0.5rem;">Analytics

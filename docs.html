@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>xSwap Documentation - x402 API Guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-body: #050712;
+      --bg-elevated: #090d19;
+      --bg-elevated-soft: rgba(15, 23, 42, 0.85);
+
+      --border-subtle: #1f2937;
+      --border-strong: #6f6bff;
+
+      --accent: #c28cff;
+      --accent-soft: #8f7dff;
+      --accent-strong: #f0c3ff;
+
+      --text-main: #f5f3ff;
+      --text-muted: #a2a7c4;
+      --text-soft: #6b7280;
+
+      --radius-sm: 0.4rem;
+      --radius-md: 0.8rem;
+      --radius-lg: 1.2rem;
+
+      --shadow-soft: 0 0 40px rgba(129, 140, 248, 0.18);
+
+      --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco,
+        Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #111827 0, #050712 55%, #02010a 100%);
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      letter-spacing: 0.01em;
+    }
+
+    .docs-layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      max-width: 1400px;
+      margin: 0 auto;
+      gap: 0;
+      min-height: 100vh;
+    }
+
+    @media (max-width: 968px) {
+      .docs-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: rgba(9, 13, 25, 0.6);
+      border-right: 1px solid rgba(148, 163, 253, 0.2);
+      padding: 2rem 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    @media (max-width: 968px) {
+      .sidebar {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100vh;
+        z-index: 1000;
+        background: rgba(5, 7, 18, 0.98);
+      }
+
+      .sidebar.active {
+        display: block;
+      }
+    }
+
+    .sidebar-header {
+      padding: 0 1.5rem 1.5rem;
+      border-bottom: 1px solid rgba(148, 163, 253, 0.2);
+      margin-bottom: 1.5rem;
+    }
+
+    .sidebar-logo {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      text-decoration: none;
+    }
+
+    .logo-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 0.6rem;
+      border: 1px solid rgba(148, 163, 253, 0.4);
+      background: radial-gradient(circle at 20% 0, #4b5563 0, #020617 52%, #111827 100%);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      color: var(--accent-strong);
+    }
+
+    .logo-text {
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      color: var(--text-main);
+    }
+
+    .nav-section {
+      margin-bottom: 2rem;
+    }
+
+    .nav-section-title {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text-soft);
+      padding: 0 1.5rem;
+      margin-bottom: 0.7rem;
+    }
+
+    .nav-links {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .nav-link {
+      padding: 0.6rem 1.5rem;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.82rem;
+      transition: all 0.2s ease;
+      border-left: 2px solid transparent;
+    }
+
+    .nav-link:hover {
+      color: var(--accent-strong);
+      background: rgba(79, 70, 229, 0.05);
+    }
+
+    .nav-link.active {
+      color: var(--accent-strong);
+      background: rgba(79, 70, 229, 0.1);
+      border-left-color: var(--accent-strong);
+    }
+
+    /* Main Content */
+    .main-content {
+      padding: 2rem 3rem;
+      max-width: 900px;
+    }
+
+    @media (max-width: 968px) {
+      .main-content {
+        padding: 2rem 1.5rem;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .main-content {
+        padding: 1.5rem 1rem;
+      }
+    }
+
+    .mobile-header {
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid rgba(148, 163, 253, 0.2);
+    }
+
+    @media (max-width: 968px) {
+      .mobile-header {
+        display: flex;
+      }
+    }
+
+    .menu-toggle {
+      background: transparent;
+      border: 1px solid rgba(148, 163, 253, 0.35);
+      color: var(--accent-strong);
+      padding: 0.5rem 0.8rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-size: 0.8rem;
+      transition: all 0.2s ease;
+    }
+
+    .menu-toggle:hover {
+      border-color: rgba(194, 140, 255, 0.7);
+      background: rgba(79, 70, 229, 0.08);
+    }
+
+    h1 {
+      font-size: 2rem;
+      color: var(--accent-strong);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 0.5rem;
+      line-height: 1.2;
+    }
+
+    @media (max-width: 640px) {
+      h1 {
+        font-size: 1.5rem;
+        letter-spacing: 0.06em;
+      }
+    }
+
+    h2 {
+      font-size: 1.4rem;
+      color: var(--accent-strong);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-top: 2.5rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid rgba(148, 163, 253, 0.2);
+    }
+
+    @media (max-width: 640px) {
+      h2 {
+        font-size: 1.1rem;
+        letter-spacing: 0.06em;
+      }
+    }
+
+    h3 {
+      font-size: 1.1rem;
+      color: var(--accent);
+      margin-top: 2rem;
+      margin-bottom: 0.8rem;
+    }
+
+    @media (max-width: 640px) {
+      h3 {
+        font-size: 1rem;
+      }
+    }
+
+    p {
+      line-height: 1.7;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+      font-size: 0.88rem;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: var(--text-soft);
+      margin-bottom: 2rem;
+    }
+
+    code {
+      background: rgba(79, 70, 229, 0.2);
+      padding: 0.2rem 0.5rem;
+      border-radius: 0.3rem;
+      font-size: 0.85em;
+      color: var(--accent-strong);
+    }
+
+    pre {
+      background: radial-gradient(circle at 0 0, rgba(79, 70, 229, 0.32), #020617 55%);
+      border: 1px solid rgba(148, 163, 253, 0.4);
+      border-radius: var(--radius-md);
+      padding: 1.2rem;
+      overflow-x: auto;
+      margin: 1.5rem 0;
+      position: relative;
+    }
+
+    @media (max-width: 640px) {
+      pre {
+        padding: 0.8rem;
+        margin: 1rem -1rem;
+        border-radius: 0;
+        border-left: none;
+        border-right: none;
+      }
+    }
+
+    pre code {
+      background: none;
+      padding: 0;
+      color: var(--text-main);
+      font-size: 0.82rem;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 640px) {
+      pre code {
+        font-size: 0.75rem;
+      }
+    }
+
+    .code-label {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.8rem;
+      font-size: 0.7rem;
+      color: var(--text-soft);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    .info-box {
+      background: rgba(79, 70, 229, 0.08);
+      border-left: 3px solid var(--accent-soft);
+      padding: 1rem 1.2rem;
+      border-radius: var(--radius-sm);
+      margin: 1.5rem 0;
+    }
+
+    .info-box p {
+      margin: 0;
+      font-size: 0.85rem;
+    }
+
+    .info-box-title {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent-strong);
+      margin-bottom: 0.5rem;
+    }
+
+    .param-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.5rem 0;
+      font-size: 0.82rem;
+      overflow-x: auto;
+      display: block;
+    }
+
+    @media (max-width: 640px) {
+      .param-table {
+        font-size: 0.75rem;
+      }
+    }
+
+    .param-table th,
+    .param-table td {
+      padding: 0.8rem;
+      text-align: left;
+      border-bottom: 1px solid rgba(148, 163, 253, 0.2);
+    }
+
+    @media (max-width: 640px) {
+      .param-table th,
+      .param-table td {
+        padding: 0.5rem 0.4rem;
+      }
+    }
+
+    .param-table th {
+      color: var(--accent-strong);
+      text-transform: uppercase;
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+    }
+
+    .param-table td {
+      color: var(--text-muted);
+    }
+
+    .param-name {
+      color: var(--accent-strong);
+      font-weight: 500;
+    }
+
+    ul, ol {
+      color: var(--text-muted);
+      line-height: 1.8;
+      margin: 1rem 0;
+      padding-left: 1.5rem;
+    }
+
+    li {
+      margin-bottom: 0.5rem;
+      font-size: 0.88rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      background: rgba(143, 125, 255, 0.2);
+      border: 1px solid rgba(194, 140, 255, 0.4);
+      border-radius: 999px;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent-strong);
+      margin-left: 0.5rem;
+    }
+
+    .endpoint {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      margin: 1.5rem 0;
+      padding: 1rem;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(148, 163, 253, 0.3);
+      border-radius: var(--radius-sm);
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 640px) {
+      .endpoint {
+        padding: 0.7rem;
+        gap: 0.5rem;
+      }
+    }
+
+    .method {
+      padding: 0.3rem 0.7rem;
+      border-radius: 0.3rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 640px) {
+      .method {
+        padding: 0.25rem 0.5rem;
+        font-size: 0.7rem;
+      }
+    }
+
+    .method-get {
+      background: rgba(16, 185, 129, 0.2);
+      color: #10b981;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+
+    .method-post {
+      background: rgba(59, 130, 246, 0.2);
+      color: #3b82f6;
+      border: 1px solid rgba(59, 130, 246, 0.4);
+    }
+
+    .endpoint-path {
+      flex: 1;
+      color: var(--text-main);
+      font-size: 0.85rem;
+      word-break: break-all;
+      min-width: 0;
+    }
+
+    @media (max-width: 640px) {
+      .endpoint-path {
+        font-size: 0.75rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="docs-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <a href="#" class="sidebar-logo">
+          <div class="logo-icon">X</div>
+          <div class="logo-text">xSwap Docs</div>
+        </a>
+      </div>
+
+      <nav>
+        <div class="nav-section">
+          <div class="nav-section-title">Getting Started</div>
+          <div class="nav-links">
+            <a href="#introduction" class="nav-link active">Introduction</a>
+            <a href="#quickstart" class="nav-link">Quick Start</a>
+            <a href="#authentication" class="nav-link">Authentication</a>
+          </div>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-section-title">API Reference</div>
+          <div class="nav-links">
+            <a href="#get-quote" class="nav-link">Get Quote</a>
+            <a href="#execute-swap" class="nav-link">Execute Swap</a>
+            <a href="#limit-orders" class="nav-link">Limit Orders</a>
+            <a href="#liquidity" class="nav-link">Liquidity Pools</a>
+          </div>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-section-title">x402 Protocol</div>
+          <div class="nav-links">
+            <a href="#x402-overview" class="nav-link">Overview</a>
+            <a href="#payment-flow" class="nav-link">Payment Flow</a>
+            <a href="#pricing" class="nav-link">Pricing</a>
+          </div>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-section-title">Advanced</div>
+          <div class="nav-links">
+            <a href="#bot-integration" class="nav-link">Bot Integration</a>
+            <a href="#webhooks" class="nav-link">Webhooks</a>
+            <a href="#rate-limits" class="nav-link">Rate Limits</a>
+          </div>
+        </div>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <div class="mobile-header">
+        <a href="#" class="sidebar-logo">
+          <div class="logo-icon">X</div>
+          <div class="logo-text">xSwap Docs</div>
+        </a>
+        <button class="menu-toggle" onclick="document.getElementById('sidebar').classList.toggle('active')">
+          ☰ Menu
+        </button>
+      </div>
+
+      <h1 id="introduction">xSwap API Documentation</h1>
+      <p class="subtitle">The first x402-enabled decentralized exchange</p>
+
+      <p>
+        Welcome to the xSwap API documentation. xSwap is a revolutionary DEX where every interaction—swaps, 
+        quote lookups, limit orders, or on-chain API calls—runs through x402 micropayments. No huge gas fees, 
+        no bot spam, just tiny verified payments for each service action.
+      </p>
+
+      <div class="info-box">
+        <div class="info-box-title">💡 What is x402?</div>
+        <p>
+          x402 is an HTTP status code for "Payment Required". In xSwap, every API call can require a 
+          micropayment (typically $0.001-$0.005) before returning data. This creates a sustainable, 
+          spam-free ecosystem where services are fairly compensated.
+        </p>
+      </div>
+
+      <h2 id="quickstart">Quick Start</h2>
+      
+      <h3>1. Get Your API Credentials</h3>
+      <p>
+        Unlike traditional APIs, xSwap doesn't require API keys. Instead, you'll need a Web3 wallet 
+        that supports x402 micropayments. Currently supported wallets:
+      </p>
+      <ul>
+        <li>MetaMask with x402 extension</li>
+        <li>Phantom (Solana)</li>
+        <li>Rainbow Wallet</li>
+      </ul>
+
+      <h3>2. Make Your First Request</h3>
+      <p>All API endpoints are available at: <code>https://api.xswap.fun/v1</code></p>
+
+      <div class="endpoint">
+        <span class="method method-get">GET</span>
+        <span class="endpoint-path">/quote</span>
+      </div>
+
+      <pre><code>// Step 1: Initial request (will return 402)
+const response = await fetch('https://api.xswap.fun/v1/quote', {
+  method: 'GET',
+  headers: {
+    'Content-Type': 'application/json'
+  },
+  body: JSON.stringify({
+    tokenA: 'SOL',
+    tokenB: 'USDC',
+    amount: 1.5
+  })
+});
+
+// Response: 402 Payment Required
+// {
+//   "amount": "0.002 USDC",
+//   "purpose": "Route Lookup",
+//   "payment_address": "0x..."
+// }</code></pre>
+
+      <pre><code>// Step 2: Repeat request with payment header
+const quotResponse = await fetch('https://api.xswap.fun/v1/quote', {
+  method: 'GET',
+  headers: {
+    'Content-Type': 'application/json',
+    'X-Payment': 'tx:0xABCD...', // Your payment transaction hash
+    'X-Payment-Amount': '0.002',
+    'X-Payment-Currency': 'USDC'
+  },
+  body: JSON.stringify({
+    tokenA: 'SOL',
+    tokenB: 'USDC',
+    amount: 1.5
+  })
+});
+
+// Response: 200 OK
+// {
+//   "route": [...],
+//   "estimatedOutput": 45.23,
+//   "priceImpact": 0.12,
+//   "fees": 0.05
+// }</code></pre>
+
+      <h2 id="authentication">Authentication with x402</h2>
+      
+      <p>
+        xSwap uses x402 micropayments instead of traditional API keys. Here's how it works:
+      </p>
+
+      <ol>
+        <li>Make an API request without payment headers</li>
+        <li>Receive a <code>402 Payment Required</code> response with payment details</li>
+        <li>Execute the micropayment using your Web3 wallet</li>
+        <li>Retry the request with payment proof in headers</li>
+        <li>Receive your data with a <code>200 OK</code> response</li>
+      </ol>
+
+      <h3>Payment Headers</h3>
+      <table class="param-table">
+        <thead>
+          <tr>
+            <th>Header</th>
+            <th>Type</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="param-name">X-Payment</span></td>
+            <td>string</td>
+            <td>Transaction hash of the micropayment</td>
+          </tr>
+          <tr>
+            <td><span class="param-name">X-Payment-Amount</span></td>
+            <td>number</td>
+            <td>Amount paid in the specified currency</td>
+          </tr>
+          <tr>
+            <td><span class="param-name">X-Payment-Currency</span></td>
+            <td>string</td>
+            <td>Currency used (USDC, SOL, ETH, etc.)</td>
+          </tr>
+          <tr>
+            <td><span class="param-name">X-Wallet-Address</span></td>
+            <td>string</td>
+            <td>Your wallet address for verification</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2 id="get-quote">Get Quote <span class="badge">x402</span></h2>
+      
+      <p>Request a swap quote for trading between two tokens.</p>
+
+      <div class="endpoint">
+        <span class="method method-post">POST</span>
+        <span class="endpoint-path">/v1/quote</span>
+      </div>
+
+      <h3>Request Parameters</h3>
+      <table class="param-table">
+        <thead>
+          <tr>
+            <th>Parameter</th>
+            <th>Type</th>
+            <th>Required</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="param-name">tokenA</span></td>
+            <td>string</td>
+            <td>Yes</td>
+            <td>Source token symbol or address</td>
+          </tr>
+          <tr>
+            <td><span class="param-name">tokenB</span></td>
+            <td>string</td>
+            <td>Yes</td>
+            <td>Destination token symbol or address</td>
+          </tr>
+          <tr>
+            <td><span class="param-name">amount</span></td>
+            <td>number</td>
+            <td>Yes</td>
+            <td>Amount of tokenA to swap</td>
+          </tr>
+          <tr>
+            <td><span class="param-name">slippage</span></td>
+            <td>number</td>
+            <td>No</td>
+            <td>Max slippage tolerance (default: 0.5%)</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>x402 Cost</h3>
+      <p>💰 <strong>0.002 USDC</strong> per quote request</p>
+
+      <h3>Response</h3>
+      <pre><code>{
+  "route": [
+    {
+      "protocol": "xSwap",
+      "pool": "SOL/USDC",
+      "fee": 0.3
+    }
+  ],
+  "estimatedOutput": 45.23,
+  "priceImpact": 0.12,
+  "minimumOutput": 44.91,
+  "fees": {
+    "protocol": 0.05,
+    "x402": 0.002
+  },
+  "expiresAt": 1699999999
+}</code></pre>
+
+      <h2 id="execute-swap">Execute Swap <span class="badge">x402</span></h2>
+      
+      <p>Execute a swap based on a previously fetched quote.</p>
+
+      <div class="endpoint">
+        <span class="method method-post">POST</span>
+        <span class="endpoint-path">/v1/swap</span>
+      </div>
+
+      <h3>x402 Cost</h3>
+      <p>💰 <strong>0.005 USDC</strong> per swap execution</p>
+
+      <div class="info-box">
+        <div class="info-box-title">⚡ Gasless Mode</div>
+        <p>
+          You can execute swaps without holding native gas tokens. The x402 payment covers both the API 
+          call and the gas fees. Simply include <code>"gasless": true</code> in your request.
+        </p>
+      </div>
+
+      <h2 id="x402-overview">x402 Protocol Overview</h2>
+      
+      <p>
+        The x402 protocol is the backbone of xSwap's micropayment system. Every API interaction is 
+        metered and charged in real-time, creating a sustainable revenue model for the DEX and its 
+        liquidity providers.
+      </p>
+
+      <h3>Benefits of x402</h3>
+      <ul>
+        <li><strong>Spam Prevention:</strong> Pay-per-query instantly filters out bot spam</li>
+        <li><strong>Fair Pricing:</strong> Only pay for what you use, no monthly subscriptions</li>
+        <li><strong>LP Revenue:</strong> Liquidity providers earn from every route query</li>
+        <li><strong>Instant Settlement:</strong> Payments processed in the same HTTP cycle</li>
+        <li><strong>No API Keys:</strong> Web3-native authentication via wallet signatures</li>
+      </ul>
+
+      <h2 id="pricing">Pricing Structure</h2>
+      
+      <table class="param-table">
+        <thead>
+          <tr>
+            <th>Action</th>
+            <th>x402 Cost</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Get Quote</td>
+            <td>0.001-0.002 USDC</td>
+            <td>Basic route lookup</td>
+          </tr>
+          <tr>
+            <td>Advanced Quote</td>
+            <td>0.003-0.005 USDC</td>
+            <td>Multi-route aggregation across DEXs</td>
+          </tr>
+          <tr>
+            <td>Execute Swap</td>
+            <td>0.005-0.010 USDC</td>
+            <td>Trade execution fee</td>
+          </tr>
+          <tr>
+            <td>Limit Order</td>
+            <td>0.002 USDC</td>
+            <td>Place or modify limit order</td>
+          </tr>
+          <tr>
+            <td>LP Analytics</td>
+            <td>0.001 USDC</td>
+            <td>Pool statistics and APY data</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="info-box">
+        <div class="info-box-title">🎯 Volume Discounts</div>
+        <p>
+          High-volume traders and market makers can stake $XSWAP tokens to receive up to 50% discount 
+          on all x402 fees. Contact us for enterprise pricing.
+        </p>
+      </div>
+
+      <h2 id="bot-integration">Bot Integration Guide</h2>
+      
+      <p>
+        xSwap is designed for autonomous trading bots and AI agents. Here's a minimal example of a 
+        trading bot that uses x402:
+      </p>
+
+      <pre><code>class XSwapBot {
+  constructor(walletPrivateKey) {
+    this.wallet = new Web3Wallet(walletPrivateKey);
+    this.baseUrl = 'https://api.xswap.fun/v1';
+  }
+
+  async getQuote(tokenA, tokenB, amount) {
+    // First request - will return 402
+    let response = await fetch(`${this.baseUrl}/quote`, {
+      method: 'POST',
+      body: JSON.stringify({ tokenA, tokenB, amount })
+    });
+
+    if (response.status === 402) {
+      const paymentInfo = await response.json();
+      
+      // Make x402 micropayment
+      const txHash = await this.wallet.pay(
+        paymentInfo.payment_address,
+        paymentInfo.amount
+      );
+
+      // Retry with payment proof
+      response = await fetch(`${this.baseUrl}/quote`, {
+        method: 'POST',
+        headers: {
+          'X-Payment': txHash,
+          'X-Payment-Amount': paymentInfo.amount,
+          'X-Payment-Currency': 'USDC'
+        },
+        body: JSON.stringify({ tokenA, tokenB, amount })
+      });
+    }
+
+    return response.json();
+  }
+
+  async executeSwap(quote) {
+    // Similar x402 flow for swap execution
+    // ...
+  }
+}
+
+// Usage
+const bot = new XSwapBot(process.env.PRIVATE_KEY);
+const quote = await bot.getQuote('SOL', 'USDC', 10);
+if (quote.priceImpact < 0.5) {
+  await bot.executeSwap(quote);
+}</code></pre>
+
+      <h2 id="rate-limits">Rate Limits</h2>
+      
+      <p>
+        Unlike traditional APIs with request-per-minute limits, xSwap uses economic rate limiting 
+        through x402 payments. There are no hard rate limits—you can make as many requests as you're 
+        willing to pay for.
+      </p>
+
+      <div class="info-box">
+        <div class="info-box-title">📊 Fair Usage</div>
+        <p>
+          While there are no hard limits, we monitor for abusive patterns. Repeated failed payment 
+          attempts or suspicious activity may result in temporary blocks. Normal trading bots have 
+          nothing to worry about.
+        </p>
+      </div>
+
+      <p style="margin-top: 3rem; padding-top: 2rem; border-top: 1px solid rgba(148, 163, 253, 0.2); color: var(--text-soft); font-size: 0.8rem;">
+        © 2025 xSwap Protocol. Built with x402 micropayments. 
+        <a href="#" style="color: var(--accent-strong); text-decoration: none;">GitHub</a> • 
+        <a href="#" style="color: var(--accent-strong); text-decoration: none;">Discord</a> • 
+        <a href="#" style="color: var(--accent-strong); text-decoration: none;">Twitter</a>
+      </p>
+    </main>
+  </div>
+
+  <script>
+    // Smooth scroll for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          
+          // Update active state
+          document.querySelectorAll('.nav-link').forEach(link => {
+            link.classList.remove('active');
+          });
+          this.classList.add('active');
+
+          // Close mobile menu
+          document.getElementById('sidebar').classList.remove('active');
+        }
+      });
+    });
+
+    // Close sidebar when clicking outside on mobile
